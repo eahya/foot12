@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YH RESTAURANT | المطعم الفاخر</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            light: '#F4D068',
+                            DEFAULT: '#D4AF37',
+                            dark: '#AA820A',
+                        },
+                        darkbg: '#0F0F0F',
+                        darkcard: '#181818',
+                        darkaccent: '#222222'
+                    },
+                    fontFamily: {
+                        sans: ['Tajawal', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Playfair+Display:ital,wght@0,600;0,800;1,400&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        body {
+            background-color: #0F0F0F;
+            color: #F3F4F6;
+            font-family: 'Tajawal', sans-serif;
+            overflow-x: hidden;
+        }
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #FFE896 0%, #D4AF37 50%, #997819 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-border-gradient {
+            border-image: linear-gradient(to right, #D4AF37, #F4D068, #AA820A) 1;
+        }
+        .glass-card {
+            background: rgba(24, 24, 24, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.15);
+        }
+        .glass-card-hover:hover {
+            border-color: rgba(212, 175, 55, 0.4);
+            box-shadow: 0 10px 30px -10px rgba(212, 175, 55, 0.2);
+            transform: translateY(-3px);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0F0F0F;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2A2A2A;
+            border-radius: 4px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D4AF37;
+        }
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body x-data="yhRestaurantApp()" x-init="initApp()" :dir="lang === 'ar' ? 'rtl' : 'ltr'" class="selection:bg-gold selection:text-black">
+
+    <!-- TOP ANNOUNCEMENT BAR -->
+    <div class="bg-gradient-to-r from-gold-dark via-gold to-gold-light text-black text-xs font-bold py-1.5 px-4 text-center tracking-wide flex justify-between items-center z-50 relative">
+        <div class="container mx-auto flex justify-between items-center">
+            <span class="flex items-center gap-2">
+                <i class="fa-solid fa-crown"></i>
+                <span x-text="t('topBarOffer')"></span>
+            </span>
+            <div class="flex items-center space-x-4 space-x-reverse">
+                <span class="hidden md:inline"><i class="fa-solid fa-phone text-xs me-1"></i> 19000 - YH LUXURY</span>
+                <button @click="toggleLang()" class="bg-black/20 hover:bg-black/40 px-2 py-0.5 rounded text-xs transition flex items-center gap-1">
+                    <i class="fa-solid fa-globe"></i>
+                    <span x-text="lang === 'ar' ? 'English' : 'العربية'"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN NAVBAR -->
+    <nav class="sticky top-0 z-40 bg-darkbg/90 backdrop-blur-md border-b border-gold/20 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Brand Logo -->
+                <div class="flex items-center cursor-pointer" @click="currentTab = 'home'; scrollToTop()">
+                    <div class="w-12 h-12 rounded-full border-2 border-gold flex items-center justify-center bg-black shadow-lg shadow-gold/10 me-3">
+                        <span class="font-bold text-xl text-gold font-serif">YH</span>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-wider text-white gold-gradient-text font-serif">YH RESTAURANT</h1>
+                        <p class="text-[10px] text-gold/80 tracking-widest uppercase" x-text="t('tagline')"></p>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-8 space-x-reverse font-medium">
+                    <button @click="currentTab = 'home'; scrollToTop()" :class="currentTab === 'home' ? 'text-gold border-b-2 border-gold' : 'text-gray-300 hover:text-gold'" class="py-2 transition" x-text="t('home')"></button>
+                    <button @click="currentTab = 'menu'; scrollToSection('menu-section')" :class="currentTab === 'menu' ? 'text-gold border-b-2 border-gold' : 'text-gray-300 hover:text-gold'" class="py-2 transition" x-text="t('menu')"></button>
+                    <button @click="currentTab = 'gallery'; scrollToSection('gallery-section')" :class="currentTab === 'gallery' ? 'text-gold border-b-2 border-gold' : 'text-gray-300 hover:text-gold'" class="py-2 transition" x-text="t('gallery')"></button>
+                    <button @click="currentTab = 'about'; scrollToSection('about-section')" :class="currentTab === 'about' ? 'text-gold border-b-2 border-gold' : 'text-gray-300 hover:text-gold'" class="py-2 transition" x-text="t('aboutUs')"></button>
+                    <button @click="currentTab = 'contact'; scrollToSection('contact-section')" :class="currentTab === 'contact' ? 'text-gold border-b-2 border-gold' : 'text-gray-300 hover:text-gold'" class="py-2 transition" x-text="t('contactUs')"></button>
+                </div>
+
+                <!-- Actions Right Side -->
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <!-- Admin Login Button -->
+                    <button @click="isAdmin ? currentTab = 'admin' : showAdminAuthModal = true" class="text-xs px-3 py-1.5 rounded-lg border border-gold/40 text-gold hover:bg-gold hover:text-black transition flex items-center gap-1.5">
+                        <i class="fa-solid" :class="isAdmin ? 'fa-user-shield text-green-400' : 'fa-lock'"></i>
+                        <span x-text="isAdmin ? t('adminPanel') : t('adminLogin')"></span>
+                    </button>
+
+                    <!-- Cart Toggle Button -->
+                    <button @click="cartOpen = true" class="relative p-2.5 bg-darkcard border border-gold/30 text-gold rounded-full hover:bg-gold hover:text-black transition duration-300">
+                        <i class="fa-solid fa-utensils text-lg"></i>
+                        <span x-show="cartItemsCount > 0" x-text="cartItemsCount" class="absolute -top-1 -right-1 bg-red-600 text-white font-bold text-xs w-5 h-5 rounded-full flex items-center justify-center animate-pulse"></span>
+                    </button>
+
+                    <!-- Mobile Menu Button -->
+                    <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden p-2 text-gray-300 hover:text-gold">
+                        <i class="fa-solid text-xl" :class="mobileMenuOpen ? 'fa-xmark' : 'fa-bars'"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div x-show="mobileMenuOpen" x-transition class="md:hidden bg-darkcard border-b border-gold/20 px-4 pt-2 pb-6 space-y-3">
+            <button @click="currentTab = 'home'; mobileMenuOpen = false; scrollToTop()" class="block w-full text-right py-2 text-gray-200 border-b border-gray-800" x-text="t('home')"></button>
+            <button @click="currentTab = 'menu'; mobileMenuOpen = false; scrollToSection('menu-section')" class="block w-full text-right py-2 text-gray-200 border-b border-gray-800" x-text="t('menu')"></button>
+            <button @click="currentTab = 'gallery'; mobileMenuOpen = false; scrollToSection('gallery-section')" class="block w-full text-right py-2 text-gray-200 border-b border-gray-800" x-text="t('gallery')"></button>
+            <button @click="currentTab = 'about'; mobileMenuOpen = false; scrollToSection('about-section')" class="block w-full text-right py-2 text-gray-200 border-b border-gray-800" x-text="t('aboutUs')"></button>
+            <button @click="currentTab = 'contact'; mobileMenuOpen = false; scrollToSection('contact-section')" class="block w-full text-right py-2 text-gray-200" x-text="t('contactUs')"></button>
+        </div>
+    </nav>
+
+    <!-- MAIN APP CONTENT (CUSTOMER VIEW) -->
+    <div x-show="currentTab !== 'admin'">
+        
+        <!-- HERO SECTION -->
+        <header class="relative min-h-[85vh] flex items-center justify-center overflow-hidden border-b border-gold/20">
+            <!-- Background Image Overlay with Gradients -->
+            <div class="absolute inset-0 z-0">
+                <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1920&q=80" alt="Luxury Food Background" class="w-full h-full object-cover object-center filter brightness-40 scale-105 transition-transform duration-10000 hover:scale-100">
+                <div class="absolute inset-0 bg-gradient-to-t from-darkbg via-darkbg/70 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-r from-darkbg/80 via-transparent to-darkbg/80"></div>
+            </div>
+
+            <!-- Hero Text Content -->
+            <div class="relative z-10 max-w-5xl mx-auto text-center px-4 py-16">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-gold/40 bg-black/60 text-gold text-sm font-semibold mb-6 shadow-xl animate-fade-in">
+                    <i class="fa-solid fa-star text-xs"></i>
+                    <span x-text="t('heroSubtitle')"></span>
+                </div>
+                <h1 class="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-white mb-6 leading-tight font-serif">
+                    <span class="block" x-text="t('heroTitleLine1')"></span>
+                    <span class="gold-gradient-text italic font-normal" x-text="t('heroTitleLine2')"></span>
+                </h1>
+                <p class="text-base sm:text-xl text-gray-300 max-w-3xl mx-auto mb-10 leading-relaxed font-light" x-text="t('heroDesc')"></p>
+
+                <!-- Hero Buttons -->
+                <div class="flex flex-wrap justify-center gap-4 sm:gap-6">
+                    <button @click="scrollToSection('menu-section')" class="px-8 py-4 bg-gradient-to-r from-gold-dark via-gold to-gold-light text-black font-bold rounded-full shadow-lg shadow-gold/20 hover:scale-105 transition duration-300 flex items-center gap-3 text-lg">
+                        <i class="fa-solid fa-utensils"></i>
+                        <span x-text="t('orderNow')"></span>
+                    </button>
+                    <button @click="scrollToSection('gallery-section')" class="px-8 py-4 bg-darkcard/80 hover:bg-darkcard text-gold border border-gold/40 font-bold rounded-full backdrop-blur hover:border-gold transition duration-300 flex items-center gap-3 text-lg">
+                        <i class="fa-solid fa-images"></i>
+                        <span x-text="t('exploreGallery')"></span>
+                    </button>
+                </div>
+
+                <!-- Stats Bar -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto mt-16 pt-8 border-t border-gold/15 text-center">
+                    <div>
+                        <span class="block text-2xl md:text-3xl font-extrabold text-gold font-serif">12+</span>
+                        <span class="text-xs text-gray-400 uppercase tracking-widest" x-text="t('statCategories')"></span>
+                    </div>
+                    <div>
+                        <span class="block text-2xl md:text-3xl font-extrabold text-gold font-serif">48+</span>
+                        <span class="text-xs text-gray-400 uppercase tracking-widest" x-text="t('statDishes')"></span>
+                    </div>
+                    <div>
+                        <span class="block text-2xl md:text-3xl font-extrabold text-gold font-serif">100%</span>
+                        <span class="text-xs text-gray-400 uppercase tracking-widest" x-text="t('statFresh')"></span>
+                    </div>
+                    <div>
+                        <span class="block text-2xl md:text-3xl font-extrabold text-gold font-serif">4.9 ★</span>
+                        <span class="text-xs text-gray-400 uppercase tracking-widest" x-text="t('statRating')"></span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- SPECIAL OFFERS BANNER -->
+        <section class="py-12 bg-darkaccent/40 border-b border-gold/10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-gradient-to-r from-zinc-900 via-black to-zinc-900 border border-gold/30 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl relative overflow-hidden">
+                    <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="flex items-center gap-6 z-10">
+                        <div class="w-16 h-16 rounded-2xl bg-gold/20 border border-gold flex items-center justify-center text-gold text-3xl shrink-0">
+                            <i class="fa-solid fa-tags"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-gold uppercase tracking-wider bg-gold/10 px-2.5 py-1 rounded border border-gold/20" x-text="t('specialOfferTag')"></span>
+                            <h3 class="text-2xl font-bold text-white mt-2 font-serif" x-text="t('specialOfferTitle')"></h3>
+                            <p class="text-gray-400 text-sm mt-1" x-text="t('specialOfferDesc')"></p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4 z-10 w-full md:w-auto">
+                        <div class="bg-black/60 border border-dashed border-gold/50 px-4 py-2 rounded-xl text-center flex-1 md:flex-initial">
+                            <span class="text-xs text-gray-400 block" x-text="t('useCoupon')"></span>
+                            <span class="text-lg font-mono font-bold text-gold">YH10</span>
+                        </div>
+                        <button @click="scrollToSection('menu-section')" class="px-6 py-3 bg-gold hover:bg-gold-light text-black font-bold rounded-xl transition text-sm shrink-0" x-text="t('claimOffer')"></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORIES & GALLERY CAROUSEL SECTION -->
+        <section id="gallery-section" class="py-16 bg-darkbg border-b border-gold/10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <h2 class="text-sm font-bold text-gold tracking-widest uppercase mb-2" x-text="t('gallerySubtitle')"></h2>
+                    <h3 class="text-3xl sm:text-4xl font-extrabold text-white font-serif gold-gradient-text" x-text="t('galleryTitle')"></h3>
+                    <p class="text-gray-400 text-sm mt-3" x-text="t('galleryDesc')"></p>
+                </div>
+
+                <!-- Category Slider Tabs Selector -->
+                <div class="flex items-center overflow-x-auto no-scrollbar space-x-2 space-x-reverse pb-4 mb-8">
+                    <template x-for="cat in categories" :key="cat.id">
+                        <button @click="activeGalleryCat = cat.id; currentSlideIndex = 0" 
+                                :class="activeGalleryCat === cat.id ? 'bg-gold text-black font-bold shadow-lg shadow-gold/20 scale-105' : 'bg-darkcard text-gray-300 border border-gold/20 hover:border-gold/50'" 
+                                class="px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition duration-200 flex items-center gap-2">
+                            <i :class="cat.icon || 'fa-solid fa-utensils'" class="text-xs"></i>
+                            <span x-text="lang === 'ar' ? cat.nameAr : cat.nameEn"></span>
+                        </button>
+                    </template>
+                </div>
+
+                <!-- Active Category Showcase Carousel -->
+                <div x-data="{ 
+                    get activeImages() { 
+                        const cat = categories.find(c => c.id === activeGalleryCat);
+                        return cat ? (cat.gallery || []) : [];
+                    } 
+                }" class="relative bg-darkcard rounded-3xl p-6 border border-gold/20 shadow-2xl">
+                    
+                    <div class="flex items-center justify-between mb-6 border-b border-gray-800 pb-4">
+                        <h4 class="text-xl font-bold text-gold font-serif flex items-center gap-2">
+                            <i class="fa-solid fa-camera"></i>
+                            <span x-text="lang === 'ar' ? (categories.find(c => c.id === activeGalleryCat)?.nameAr || '') : (categories.find(c => c.id === activeGalleryCat)?.nameEn || '')"></span>
+                        </h4>
+                        <!-- Carousel Navigation Controls -->
+                        <div class="flex items-center gap-2">
+                            <button @click="currentSlideIndex = (currentSlideIndex === 0) ? activeImages.length - 1 : currentSlideIndex - 1" class="w-10 h-10 rounded-full border border-gold/30 flex items-center justify-center text-gold hover:bg-gold hover:text-black transition">
+                                <i class="fa-solid fa-chevron-right" :class="lang === 'en' ? 'rotate-180' : ''"></i>
+                            </button>
+                            <button @click="currentSlideIndex = (currentSlideIndex === activeImages.length - 1) ? 0 : currentSlideIndex + 1" class="w-10 h-10 rounded-full border border-gold/30 flex items-center justify-center text-gold hover:bg-gold hover:text-black transition">
+                                <i class="fa-solid fa-chevron-left" :class="lang === 'en' ? 'rotate-180' : ''"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Gallery Grid (4 Images Slider Layout) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <template x-for="(imgUrl, idx) in activeImages" :key="idx">
+                            <div @click="openLightbox(imgUrl)" class="group relative h-64 rounded-2xl overflow-hidden cursor-pointer border border-gold/20 hover:border-gold transition duration-300">
+                                <img :src="imgUrl" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-4">
+                                    <div class="text-white">
+                                        <span class="text-xs text-gold font-semibold block" x-text="t('clickToEnlarge')"></span>
+                                        <span class="text-sm font-bold" x-text="(lang === 'ar' ? 'صورة رقم ' : 'Photo #') + (idx + 1)"></span>
+                                    </div>
+                                    <div class="ms-auto text-gold text-xl">
+                                        <i class="fa-solid fa-expand"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Slide Indicator Dots -->
+                    <div class="flex justify-center items-center gap-2 mt-6">
+                        <template x-for="(img, idx) in activeImages" :key="idx">
+                            <button @click="currentSlideIndex = idx" :class="currentSlideIndex === idx ? 'w-8 bg-gold' : 'w-2 bg-gray-700 hover:bg-gray-500'" class="h-2 rounded-full transition-all duration-300"></button>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FULL INTERACTIVE MENU SECTION -->
+        <section id="menu-section" class="py-20 bg-darkbg">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- Section Header -->
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <h2 class="text-sm font-bold text-gold tracking-widest uppercase mb-2" x-text="t('menuSubtitle')"></h2>
+                    <h3 class="text-4xl sm:text-5xl font-extrabold text-white font-serif gold-gradient-text" x-text="t('menuTitle')"></h3>
+                    <p class="text-gray-400 text-sm mt-3" x-text="t('menuDesc')"></p>
+                </div>
+
+                <!-- Category Selector Tabs -->
+                <div class="flex items-center overflow-x-auto no-scrollbar space-x-3 space-x-reverse pb-4 mb-10 border-b border-gray-800">
+                    <button @click="selectedCategory = 'all'" 
+                            :class="selectedCategory === 'all' ? 'bg-gold text-black font-bold shadow-lg shadow-gold/20' : 'bg-darkcard text-gray-300 border border-gold/20 hover:border-gold/50'" 
+                            class="px-6 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition duration-200">
+                        <i class="fa-solid fa-list me-2"></i>
+                        <span x-text="t('allCategories')"></span>
+                    </button>
+                    <template x-for="cat in categories" :key="cat.id">
+                        <button @click="selectedCategory = cat.id" 
+                                :class="selectedCategory === cat.id ? 'bg-gold text-black font-bold shadow-lg shadow-gold/20' : 'bg-darkcard text-gray-300 border border-gold/20 hover:border-gold/50'" 
+                                class="px-6 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition duration-200 flex items-center gap-2">
+                            <i :class="cat.icon || 'fa-solid fa-utensils'" class="text-xs"></i>
+                            <span x-text="lang === 'ar' ? cat.nameAr : cat.nameEn"></span>
+                        </button>
+                    </template>
+                </div>
+
+                <!-- Products Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <template x-for="product in filteredProducts" :key="product.id">
+                        <div class="glass-card glass-card-hover rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-300">
+                            <div>
+                                <!-- Product Image Container -->
+                                <div class="relative h-56 overflow-hidden">
+                                    <img :src="product.image" :alt="product.nameAr" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                                    <div class="absolute top-3 right-3 flex flex-col gap-2">
+                                        <span class="px-3 py-1 rounded-full text-xs font-bold shadow-md"
+                                              :class="product.available ? 'bg-green-600/90 text-white' : 'bg-red-600/90 text-white'"
+                                              x-text="product.available ? t('available') : t('outOfStock')"></span>
+                                    </div>
+                                    <button @click="openLightbox(product.image)" class="absolute bottom-3 left-3 w-9 h-9 rounded-full bg-black/60 border border-gold/40 text-gold hover:bg-gold hover:text-black flex items-center justify-center transition">
+                                        <i class="fa-solid fa-search-plus"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Product Info -->
+                                <div class="p-6">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <h4 class="text-xl font-bold text-white font-serif" x-text="lang === 'ar' ? product.nameAr : product.nameEn"></h4>
+                                        <span class="text-lg font-bold text-gold font-mono whitespace-nowrap" x-text="product.price + ' ' + t('currency')"></span>
+                                    </div>
+                                    <p class="text-gray-400 text-sm mb-4 line-clamp-2 leading-relaxed" x-text="lang === 'ar' ? product.descAr : product.descEn"></p>
+
+                                    <!-- Size Selection (if applicable) -->
+                                    <div class="mb-4">
+                                        <label class="text-xs font-semibold text-gray-300 block mb-1.5" x-text="t('chooseSize')"></label>
+                                        <div class="grid grid-cols-3 gap-2">
+                                            <template x-for="size in ['small', 'medium', 'large']" :key="size">
+                                                <button @click="product.selectedSize = size" 
+                                                        :class="(product.selectedSize || 'medium') === size ? 'border-gold bg-gold/10 text-gold font-bold' : 'border-gray-800 text-gray-400 bg-black/40'" 
+                                                        class="py-1 px-2 border rounded-lg text-xs transition uppercase text-center"
+                                                        x-text="t(size)"></button>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card Footer / Actions -->
+                            <div class="px-6 pb-6 pt-2 border-t border-gray-800/60 flex items-center justify-between gap-4">
+                                <div class="flex items-center border border-gray-700 rounded-lg overflow-hidden bg-black/40">
+                                    <button @click="product.qty = Math.max(1, (product.qty || 1) - 1)" class="px-3 py-1 text-gray-300 hover:bg-gold/20 hover:text-gold">-</button>
+                                    <span class="px-3 py-1 text-sm font-bold text-white" x-text="product.qty || 1"></span>
+                                    <button @click="product.qty = (product.qty || 1) + 1" class="px-3 py-1 text-gray-300 hover:bg-gold/20 hover:text-gold">+</button>
+                                </div>
+
+                                <button @click="addToCart(product)" 
+                                        :disabled="!product.available"
+                                        :class="product.available ? 'bg-gold hover:bg-gold-light text-black font-bold' : 'bg-gray-800 text-gray-500 cursor-not-allowed'"
+                                        class="flex-1 py-2.5 px-4 rounded-lg text-sm transition duration-200 flex items-center justify-center gap-2 shadow-md">
+                                    <i class="fa-solid fa-cart-plus"></i>
+                                    <span x-text="t('addToCart')"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </section>
+
+        <!-- REVIEWS & TESTIMONIALS SECTION -->
+        <section class="py-16 bg-darkaccent/30 border-y border-gold/10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <h2 class="text-sm font-bold text-gold tracking-widest uppercase mb-2" x-text="t('reviewsSubtitle')"></h2>
+                    <h3 class="text-3xl font-bold text-white font-serif gold-gradient-text" x-text="t('reviewsTitle')"></h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="glass-card p-6 rounded-2xl relative">
+                        <div class="text-gold text-lg mb-3">★★★★★</div>
+                        <p class="text-gray-300 text-sm leading-relaxed mb-6 italic font-light" x-text="lang === 'ar' ? 'من أفضل المطاعم التي جربتها! الطعام طازج والتوصيل سريع جداً والمذاق ممتاز حقاً.' : 'One of the best restaurants I have tried! The food is extremely fresh, delivery is super fast.'"></p>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gold/20 border border-gold flex items-center justify-center text-gold font-bold">أم</div>
+                            <div>
+                                <h5 class="text-white text-sm font-bold" x-text="lang === 'ar' ? 'أحمد محمود' : 'Ahmed Mahmoud'"></h5>
+                                <span class="text-xs text-gray-500" x-text="t('verifiedCustomer')"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card p-6 rounded-2xl relative">
+                        <div class="text-gold text-lg mb-3">★★★★★</div>
+                        <p class="text-gray-300 text-sm leading-relaxed mb-6 italic font-light" x-text="lang === 'ar' ? 'تجربة فاخرة بكل المقاييس. بيتزا المأكولات البحرية وستيك اللحم كانا رائعين فوق الوصف.' : 'Luxury experience by all means. The Seafood Pizza and Beef Steak were beyond amazing.'"></p>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gold/20 border border-gold flex items-center justify-center text-gold font-bold">سس</div>
+                            <div>
+                                <h5 class="text-white text-sm font-bold" x-text="lang === 'ar' ? 'سارة سامي' : 'Sara Sami'"></h5>
+                                <span class="text-xs text-gray-500" x-text="t('verifiedCustomer')"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card p-6 rounded-2xl relative">
+                        <div class="text-gold text-lg mb-3">★★★★★</div>
+                        <p class="text-gray-300 text-sm leading-relaxed mb-6 italic font-light" x-text="lang === 'ar' ? 'الخدمة ممتازة والتغليف أنيق جداً حافظ على حرارة الطعام. بالتأكيد سأكرر الطلب.' : 'Excellent service and sleek packaging that preserved food warmth. I will definitely order again!'"></p>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gold/20 border border-gold flex items-center justify-center text-gold font-bold">مع</div>
+                            <div>
+                                <h5 class="text-white text-sm font-bold" x-text="lang === 'ar' ? 'محمد علي' : 'Mohamed Ali'"></h5>
+                                <span class="text-xs text-gray-500" x-text="t('verifiedCustomer')"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOCATION & HOURS & CONTACT -->
+        <section id="contact-section" class="py-16 bg-darkbg">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h2 class="text-sm font-bold text-gold tracking-widest uppercase mb-2" x-text="t('visitUs')"></h2>
+                        <h3 class="text-4xl font-bold text-white font-serif gold-gradient-text mb-6" x-text="t('locationTitle')"></h3>
+                        <p class="text-gray-400 text-sm mb-8 leading-relaxed" x-text="t('locationDesc')"></p>
+
+                        <div class="space-y-6">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-darkcard border border-gold/30 text-gold flex items-center justify-center text-xl shrink-0">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-bold mb-1" x-text="t('address')"></h4>
+                                    <p class="text-gray-400 text-sm" x-text="t('fullAddress')"></p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-darkcard border border-gold/30 text-gold flex items-center justify-center text-xl shrink-0">
+                                    <i class="fa-solid fa-clock"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-bold mb-1" x-text="t('workingHours')"></h4>
+                                    <p class="text-gray-400 text-sm" x-text="t('hoursDetail')"></p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-darkcard border border-gold/30 text-gold flex items-center justify-center text-xl shrink-0">
+                                    <i class="fa-solid fa-headset"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-bold mb-1" x-text="t('hotline')"></h4>
+                                    <p class="text-gold font-mono font-bold text-lg">19000 / +20 100 000 0000</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Map Card Component -->
+                    <div class="glass-card rounded-3xl p-4 border border-gold/20 shadow-2xl overflow-hidden h-[400px] relative">
+                        <iframe class="w-full h-full rounded-2xl filter brightness-90 contrast-125 grayscale" src="https://maps.google.com/maps?q=Cairo%20Egypt&t=&z=13&ie=UTF8&iwloc=&output=embed" frameborder="0" scrolling="no" marginheight="0" marginwidth="0"></iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="bg-black border-t border-gold/20 pt-16 pb-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                    <div class="md:col-span-2">
+                        <div class="flex items-center mb-4">
+                            <div class="w-10 h-10 rounded-full border border-gold flex items-center justify-center bg-black me-3">
+                                <span class="font-bold text-gold font-serif">YH</span>
+                            </div>
+                            <h2 class="text-xl font-bold text-white gold-gradient-text font-serif">YH RESTAURANT</h2>
+                        </div>
+                        <p class="text-gray-400 text-sm max-w-md leading-relaxed mb-6" x-text="t('footerDesc')"></p>
+                        <div class="flex space-x-4 space-x-reverse">
+                            <a href="#" class="w-10 h-10 rounded-full bg-darkcard border border-gold/30 text-gold flex items-center justify-center hover:bg-gold hover:text-black transition"><i class="fa-brands fa-facebook-f"></i></a>
+                            <a href="#" class="w-10 h-10 rounded-full bg-darkcard border border-gold/30 text-gold flex items-center justify-center hover:bg-gold hover:text-black transition"><i class="fa-brands fa-instagram"></i></a>
+                            <a href="#" class="w-10 h-10 rounded-full bg-darkcard border border-gold/30 text-gold flex items-center justify-center hover:bg-gold hover:text-black transition"><i class="fa-brands fa-whatsapp"></i></a>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold mb-4 font-serif text-lg" x-text="t('quickLinks')"></h4>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li><button @click="scrollToSection('menu-section')" class="hover:text-gold transition" x-text="t('menu')"></button></li>
+                            <li><button @click="scrollToSection('gallery-section')" class="hover:text-gold transition" x-text="t('gallery')"></button></li>
+                            <li><button @click="scrollToSection('contact-section')" class="hover:text-gold transition" x-text="t('contactUs')"></button></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold mb-4 font-serif text-lg" x-text="t('newsletterTitle')"></h4>
+                        <p class="text-gray-400 text-xs mb-3" x-text="t('newsletterDesc')"></p>
+                        <div class="flex">
+                            <input type="email" :placeholder="t('emailPlaceholder')" class="bg-darkcard border border-gold/30 text-white px-3 py-2 rounded-r-lg text-xs w-full focus:outline-none focus:border-gold">
+                            <button @click="showToast(t('subscribedMsg'))" class="bg-gold text-black px-4 py-2 rounded-l-lg font-bold text-xs hover:bg-gold-light transition" x-text="t('subscribe')"></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t border-gray-900 pt-6 text-center text-xs text-gray-500 flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <p>© 2026 YH RESTAURANT. All rights reserved. Built for Excellence.</p>
+                    <p x-text="t('designedWith')"></p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- SHOPPING CART SLIDE-OVER DRAWER -->
+    <div x-show="cartOpen" class="fixed inset-0 z-50 overflow-hidden" x-cloak>
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity" @click="cartOpen = false"></div>
+        <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
+            <div class="w-screen max-w-md bg-darkcard border-l border-gold/20 shadow-2xl flex flex-col">
+                <!-- Drawer Header -->
+                <div class="p-6 bg-black border-b border-gold/20 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-shopping-bag text-gold text-xl"></i>
+                        <h3 class="text-xl font-bold text-white font-serif" x-text="t('shoppingCart')"></h3>
+                    </div>
+                    <button @click="cartOpen = false" class="text-gray-400 hover:text-white p-2">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Cart Items List -->
+                <div class="flex-1 overflow-y-auto p-6 space-y-4">
+                    <template x-if="cart.length === 0">
+                        <div class="text-center py-16">
+                            <div class="w-20 h-20 rounded-full bg-gold/10 border border-gold/30 flex items-center justify-center text-gold text-3xl mx-auto mb-4">
+                                <i class="fa-solid fa-cart-arrow-down"></i>
+                            </div>
+                            <h4 class="text-white font-bold text-lg" x-text="t('emptyCart')"></h4>
+                            <p class="text-gray-400 text-xs mt-1" x-text="t('emptyCartDesc')"></p>
+                            <button @click="cartOpen = false; scrollToSection('menu-section')" class="mt-6 px-6 py-2.5 bg-gold text-black font-bold text-xs rounded-xl hover:bg-gold-light transition" x-text="t('browseMenu')"></button>
+                        </div>
+                    </template>
+
+                    <template x-for="(item, index) in cart" :key="index">
+                        <div class="bg-black/60 border border-gray-800 rounded-xl p-4 flex gap-4 items-center relative">
+                            <img :src="item.image" class="w-16 h-16 rounded-lg object-cover border border-gold/20">
+                            <div class="flex-1">
+                                <h5 class="text-white font-bold text-sm" x-text="lang === 'ar' ? item.nameAr : item.nameEn"></h5>
+                                <span class="text-xs text-gold font-mono font-semibold" x-text="item.price + ' ' + t('currency')"></span>
+                                <span class="text-[10px] text-gray-400 block" x-text="t('size') + ': ' + t(item.selectedSize || 'medium')"></span>
+                                
+                                <div class="flex items-center gap-2 mt-2">
+                                    <button @click="updateCartQty(index, -1)" class="w-6 h-6 rounded bg-gray-800 text-gray-300 hover:bg-gold hover:text-black text-xs font-bold flex items-center justify-center">-</button>
+                                    <span class="text-xs font-bold text-white px-2" x-text="item.qty"></span>
+                                    <button @click="updateCartQty(index, 1)" class="w-6 h-6 rounded bg-gray-800 text-gray-300 hover:bg-gold hover:text-black text-xs font-bold flex items-center justify-center">+</button>
+                                </div>
+                            </div>
+                            <button @click="removeFromCart(index)" class="text-red-500 hover:text-red-400 p-2">
+                                <i class="fa-solid fa-trash-can text-sm"></i>
+                            </button>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Cart Summary Footer -->
+                <div x-show="cart.length > 0" class="p-6 bg-black border-t border-gold/20 space-y-4">
+                    <!-- Coupon Box -->
+                    <div class="flex gap-2">
+                        <input type="text" x-model="couponCodeInput" :placeholder="t('couponPlaceholder')" class="bg-darkcard border border-gold/30 text-white px-3 py-2 rounded-xl text-xs w-full focus:outline-none focus:border-gold font-mono">
+                        <button @click="applyCoupon()" class="bg-gold/20 border border-gold text-gold hover:bg-gold hover:text-black font-bold px-4 py-2 rounded-xl text-xs transition" x-text="t('apply')"></button>
+                    </div>
+
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between text-gray-400">
+                            <span x-text="t('subtotal')"></span>
+                            <span class="font-mono text-white" x-text="cartSubtotal.toFixed(2) + ' ' + t('currency')"></span>
+                        </div>
+                        <div class="flex justify-between text-gray-400">
+                            <span x-text="t('deliveryFee')"></span>
+                            <span class="font-mono text-white" x-text="settings.deliveryFee + ' ' + t('currency')"></span>
+                        </div>
+                        <div x-show="appliedDiscount > 0" class="flex justify-between text-green-400">
+                            <span x-text="t('discount')"></span>
+                            <span class="font-mono" x-text="'-' + appliedDiscount.toFixed(2) + ' ' + t('currency')"></span>
+                        </div>
+                        <div class="flex justify-between text-base font-bold text-gold pt-2 border-t border-gray-800">
+                            <span x-text="t('total')"></span>
+                            <span class="font-mono" x-text="cartTotal.toFixed(2) + ' ' + t('currency')"></span>
+                        </div>
+                    </div>
+
+                    <button @click="cartOpen = false; showCheckoutModal = true" class="w-full py-3.5 bg-gradient-to-r from-gold-dark via-gold to-gold-light text-black font-bold rounded-xl shadow-lg shadow-gold/20 hover:scale-[1.02] transition text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-credit-card"></i>
+                        <span x-text="t('checkout')"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHECKOUT MODAL -->
+    <div x-show="showCheckoutModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md" x-cloak>
+        <div class="bg-darkcard border border-gold/30 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative">
+            <button @click="showCheckoutModal = false" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <h3 class="text-2xl font-bold text-white font-serif mb-2 gold-gradient-text" x-text="t('completeOrder')"></h3>
+            <p class="text-xs text-gray-400 mb-6" x-text="t('checkoutSubtitle')"></p>
+
+            <form @submit.prevent="submitOrder()" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 mb-1" x-text="t('fullName')"></label>
+                    <input type="text" x-model="checkoutForm.name" required class="w-full bg-black/60 border border-gold/30 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-gold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 mb-1" x-text="t('phone')"></label>
+                    <input type="tel" x-model="checkoutForm.phone" required class="w-full bg-black/60 border border-gold/30 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-gold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 mb-1" x-text="t('address')"></label>
+                    <textarea x-model="checkoutForm.address" required rows="2" class="w-full bg-black/60 border border-gold/30 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-gold"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 mb-1" x-text="t('notes')"></label>
+                    <input type="text" x-model="checkoutForm.notes" class="w-full bg-black/60 border border-gold/30 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-gold">
+                </div>
+
+                <div class="bg-black/40 p-4 rounded-xl border border-gray-800 text-xs space-y-1">
+                    <div class="flex justify-between text-gray-300">
+                        <span x-text="t('totalItems') + ':'"></span>
+                        <span class="font-bold text-white" x-text="cartItemsCount"></span>
+                    </div>
+                    <div class="flex justify-between text-gold font-bold text-sm pt-1">
+                        <span x-text="t('amountPayable') + ':'"></span>
+                        <span class="font-mono" x-text="cartTotal.toFixed(2) + ' ' + t('currency')"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 bg-gold hover:bg-gold-light text-black font-bold rounded-xl transition text-sm flex items-center justify-center gap-2 shadow-lg shadow-gold/20">
+                    <i class="fa-solid fa-check-circle"></i>
+                    <span x-text="t('confirmOrderBtn')"></span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- IMAGE LIGHTBOX MODAL -->
+    <div x-show="lightboxOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/95 backdrop-blur-md" x-cloak @click.self="lightboxOpen = false">
+        <div class="relative max-w-4xl w-full flex items-center justify-center">
+            <button @click="lightboxOpen = false" class="absolute -top-12 right-0 text-white hover:text-gold text-2xl font-bold">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <img :src="lightboxSrc" class="max-h-[85vh] max-w-full rounded-2xl border-2 border-gold/40 shadow-2xl object-contain">
+        </div>
+    </div>
+
+    <!-- ADMIN AUTHENTICATION MODAL -->
+    <div x-show="showAdminAuthModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md" x-cloak>
+        <div class="bg-darkcard border border-gold/30 rounded-3xl p-8 max-w-sm w-full shadow-2xl relative text-center">
+            <button @click="showAdminAuthModal = false" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div class="w-16 h-16 rounded-full bg-gold/10 border border-gold/40 flex items-center justify-center text-gold text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white font-serif mb-1" x-text="t('adminAccess')"></h3>
+            <p class="text-xs text-gray-400 mb-6" x-text="t('enterPasskey')"></p>
+
+            <form @submit.prevent="loginAdmin()" class="space-y-4">
+                <input type="password" x-model="adminPinInput" placeholder="Passkey (default: admin123)" class="w-full bg-black/60 border border-gold/30 rounded-xl px-4 py-3 text-center text-white text-lg tracking-widest focus:outline-none focus:border-gold">
+                <button type="submit" class="w-full py-3 bg-gold hover:bg-gold-light text-black font-bold rounded-xl transition text-sm" x-text="t('login')"></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD PANEL -->
+    <div x-show="currentTab === 'admin'" class="min-h-screen bg-darkbg pb-20" x-cloak>
+        <!-- Admin Header Banner -->
+        <header class="bg-darkcard border-b border-gold/20 py-6 px-4 sm:px-8">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-gold/10 border border-gold flex items-center justify-center text-gold text-2xl">
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-white font-serif gold-gradient-text" x-text="t('adminDashboardTitle')"></h2>
+                        <p class="text-xs text-gray-400" x-text="t('adminDashboardDesc')"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button @click="currentTab = 'home'" class="px-4 py-2 rounded-xl border border-gold/40 text-gold hover:bg-gold hover:text-black transition text-xs font-semibold">
+                        <i class="fa-solid fa-store me-1.5"></i>
+                        <span x-text="t('viewStore')"></span>
+                    </button>
+                    <button @click="isAdmin = false; currentTab = 'home'" class="px-4 py-2 rounded-xl bg-red-600/20 border border-red-500/40 text-red-400 hover:bg-red-600 hover:text-white transition text-xs font-semibold">
+                        <i class="fa-solid fa-right-from-bracket me-1.5"></i>
+                        <span x-text="t('logout')"></span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Admin Navigation Tabs -->
+            <div class="flex overflow-x-auto space-x-2 space-x-reverse border-b border-gray-800 pb-4 mb-8">
+                <button @click="adminSubTab = 'orders'" :class="adminSubTab === 'orders' ? 'bg-gold text-black font-bold' : 'bg-darkcard text-gray-300 border border-gold/20'" class="px-5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-2">
+                    <i class="fa-solid fa-receipt"></i>
+                    <span x-text="t('orders')"></span>
+                    <span class="bg-red-600 text-white text-[10px] px-2 py-0.5 rounded-full" x-text="orders.length"></span>
+                </button>
+                <button @click="adminSubTab = 'products'" :class="adminSubTab === 'products' ? 'bg-gold text-black font-bold' : 'bg-darkcard text-gray-300 border border-gold/20'" class="px-5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-2">
+                    <i class="fa-solid fa-box font-bold"></i>
+                    <span x-text="t('products')"></span>
+                </button>
+                <button @click="adminSubTab = 'categories'" :class="adminSubTab === 'categories' ? 'bg-gold text-black font-bold' : 'bg-darkcard text-gray-300 border border-gold/20'" class="px-5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-2">
+                    <i class="fa-solid fa-tags"></i>
+                    <span x-text="t('categories')"></span>
+                </button>
+                <button @click="adminSubTab = 'settings'" :class="adminSubTab === 'settings' ? 'bg-gold text-black font-bold' : 'bg-darkcard text-gray-300 border border-gold/20'" class="px-5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-2">
+                    <i class="fa-solid fa-gear"></i>
+                    <span x-text="t('settings')"></span>
+                </button>
+            </div>
+
+            <!-- TAB 1: ORDERS MANAGEMENT -->
+            <div x-show="adminSubTab === 'orders'">
+                <div class="bg-darkcard rounded-2xl border border-gold/20 p-6">
+                    <h3 class="text-xl font-bold text-white mb-6 font-serif flex items-center justify-between">
+                        <span x-text="t('liveOrders')"></span>
+                        <span class="text-xs font-mono text-gold" x-text="orders.length + ' ' + t('ordersTotal')"></span>
+                    </h3>
+
+                    <div class="space-y-6">
+                        <template x-if="orders.length === 0">
+                            <div class="text-center py-12 text-gray-500">
+                                <i class="fa-solid fa-inbox text-4xl mb-2"></i>
+                                <p x-text="t('noOrders')"></p>
+                            </div>
+                        </template>
+
+                        <template x-for="order in orders" :key="order.id">
+                            <div class="bg-black/60 border border-gray-800 rounded-2xl p-6 transition hover:border-gold/30">
+                                <div class="flex flex-col md:flex-row justify-between md:items-center gap-4 border-b border-gray-800 pb-4 mb-4">
+                                    <div>
+                                        <span class="text-xs text-gold font-mono font-bold" x-text="order.id"></span>
+                                        <h4 class="text-lg font-bold text-white mt-0.5" x-text="order.customerName"></h4>
+                                        <p class="text-xs text-gray-400" x-text="order.phone + ' | ' + order.address"></p>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <!-- Status Change Selector -->
+                                        <select x-model="order.status" @change="saveOrdersState()" class="bg-darkcard border border-gold/40 text-gold text-xs font-bold rounded-lg px-3 py-2 focus:outline-none">
+                                            <option value="new" x-text="t('statusNew')"></option>
+                                            <option value="preparing" x-text="t('statusPreparing')"></option>
+                                            <option value="ready" x-text="t('statusReady')"></option>
+                                            <option value="delivery" x-text="t('statusDelivery')"></option>
+                                            <option value="delivered" x-text="t('statusDelivered')"></option>
+                                            <option value="cancelled" x-text="t('statusCancelled')"></option>
+                                        </select>
+                                        <button @click="deleteOrder(order.id)" class="text-red-500 hover:text-red-400 p-2">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Order Items List -->
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-gray-300 mb-4">
+                                    <template x-for="item in order.items" :key="item.id">
+                                        <div class="flex justify-between items-center bg-darkcard p-2.5 rounded-lg border border-gray-800">
+                                            <span>
+                                                <span class="font-bold text-gold me-2" x-text="item.qty + 'x'"></span>
+                                                <span x-text="lang === 'ar' ? item.nameAr : item.nameEn"></span>
+                                            </span>
+                                            <span class="font-mono text-gray-400" x-text="(item.price * item.qty) + ' ' + t('currency')"></span>
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <div class="flex justify-between items-center text-xs pt-2 border-t border-gray-900 text-gray-400">
+                                    <span x-text="order.date"></span>
+                                    <span class="text-base font-bold text-gold font-mono" x-text="t('total') + ': ' + order.total.toFixed(2) + ' ' + t('currency')"></span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: PRODUCTS MANAGEMENT -->
+            <div x-show="adminSubTab === 'products'">
+                <div class="bg-darkcard rounded-2xl border border-gold/20 p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-white font-serif" x-text="t('productCatalog')"></h3>
+                        <button @click="openProductModal()" class="px-4 py-2 bg-gold hover:bg-gold-light text-black font-bold text-xs rounded-xl transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i>
+                            <span x-text="t('addNewProduct')"></span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <template x-for="prod in products" :key="prod.id">
+                            <div class="bg-black/60 border border-gray-800 rounded-xl p-4 flex flex-col justify-between">
+                                <div class="flex gap-4">
+                                    <img :src="prod.image" class="w-20 h-20 rounded-lg object-cover border border-gold/20">
+                                    <div>
+                                        <h4 class="text-white font-bold text-sm" x-text="prod.nameAr"></h4>
+                                        <p class="text-xs text-gray-400" x-text="prod.nameEn"></p>
+                                        <span class="text-gold font-mono font-bold text-sm block mt-1" x-text="prod.price + ' ' + t('currency')"></span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between pt-4 mt-4 border-t border-gray-900">
+                                    <button @click="prod.available = !prod.available; saveProductsState()" 
+                                            :class="prod.available ? 'text-green-400 border-green-500/30' : 'text-red-400 border-red-500/30'" 
+                                            class="px-2.5 py-1 border rounded text-[10px] font-bold" 
+                                            x-text="prod.available ? t('available') : t('outOfStock')"></button>
+                                    <div class="flex gap-2">
+                                        <button @click="editProduct(prod)" class="p-2 text-gold hover:text-white"><i class="fa-solid fa-pen-to-square"></i></button>
+                                        <button @click="deleteProduct(prod.id)" class="p-2 text-red-500 hover:text-red-400"><i class="fa-solid fa-trash"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: CATEGORIES MANAGEMENT -->
+            <div x-show="adminSubTab === 'categories'">
+                <div class="bg-darkcard rounded-2xl border border-gold/20 p-6">
+                    <h3 class="text-xl font-bold text-white mb-6 font-serif" x-text="t('categoriesAndGallery')"></h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <template x-for="cat in categories" :key="cat.id">
+                            <div class="bg-black/60 border border-gray-800 rounded-xl p-4">
+                                <div class="flex justify-between items-center mb-3">
+                                    <h4 class="text-white font-bold text-base flex items-center gap-2">
+                                        <i :class="cat.icon" class="text-gold"></i>
+                                        <span x-text="cat.nameAr + ' / ' + cat.nameEn"></span>
+                                    </h4>
+                                    <span class="text-xs text-gray-500 font-mono" x-text="'ID: ' + cat.id"></span>
+                                </div>
+                                <p class="text-xs text-gray-400 mb-2" x-text="t('galleryImagesCount') + ': ' + (cat.gallery ? cat.gallery.length : 0)"></p>
+                                <div class="grid grid-cols-4 gap-2">
+                                    <template x-for="(gImg, gIdx) in cat.gallery" :key="gIdx">
+                                        <img :src="gImg" class="h-14 w-full object-cover rounded border border-gray-800">
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: SETTINGS MANAGEMENT -->
+            <div x-show="adminSubTab === 'settings'">
+                <div class="bg-darkcard rounded-2xl border border-gold/20 p-6 max-w-2xl">
+                    <h3 class="text-xl font-bold text-white mb-6 font-serif" x-text="t('systemSettings')"></h3>
+                    <form @submit.prevent="saveSettingsState()" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 mb-1" x-text="t('restaurantName')"></label>
+                            <input type="text" x-model="settings.name" class="w-full bg-black/60 border border-gold/30 rounded-xl px-4 py-2.5 text-sm text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-300 mb-1" x-text="t('deliveryFee') + ' (' + t('currency') + ')'"></label>
+                            <input type="number" x-model.number="settings.deliveryFee" class="w-full bg-black/60 border border-gold/30 rounded-xl px-4 py-2.5 text-sm text-white">
+                        </div>
+                        <button type="submit" class="px-6 py-2.5 bg-gold hover:bg-gold-light text-black font-bold text-xs rounded-xl transition" x-text="t('saveChanges')"></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRODUCT ADD / EDIT MODAL -->
+    <div x-show="showProductModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md" x-cloak>
+        <div class="bg-darkcard border border-gold/30 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative">
+            <button @click="showProductModal = false" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <h3 class="text-xl font-bold text-white font-serif mb-4 gold-gradient-text" x-text="editingProd.id ? t('editProduct') : t('addNewProduct')"></h3>
+
+            <form @submit.prevent="saveProductForm()" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-gray-300 mb-1">الاسم بالعربي</label>
+                        <input type="text" x-model="editingProd.nameAr" required class="w-full bg-black/60 border border-gold/30 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-300 mb-1">Name in English</label>
+                        <input type="text" x-model="editingProd.nameEn" required class="w-full bg-black/60 border border-gold/30 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-gray-300 mb-1">السعر (ج.م)</label>
+                        <input type="number" x-model.number="editingProd.price" required class="w-full bg-black/60 border border-gold/30 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-300 mb-1">القسم</label>
+                        <select x-model="editingProd.categoryId" class="w-full bg-black/60 border border-gold/30 rounded-xl px-3 py-2 text-xs text-white">
+                            <template x-for="cat in categories" :key="cat.id">
+                                <option :value="cat.id" x-text="cat.nameAr"></option>
+                            </template>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-gray-300 mb-1">رابط صورة المنتج (URL)</label>
+                    <input type="url" x-model="editingProd.image" required class="w-full bg-black/60 border border-gold/30 rounded-xl px-3 py-2 text-xs text-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs text-gray-300 mb-1">الوصف بالعربي</label>
+                    <textarea x-model="editingProd.descAr" rows="2" class="w-full bg-black/60 border border-gold/30 rounded-xl px-3 py-2 text-xs text-white"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-gold hover:bg-gold-light text-black font-bold rounded-xl transition text-xs" x-text="t('saveProduct')"></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div x-show="toast.show" x-transition class="fixed bottom-6 right-6 z-50 bg-gold text-black px-5 py-3 rounded-2xl shadow-2xl font-bold text-sm flex items-center gap-3 border border-white/20" x-cloak>
+        <i class="fa-solid fa-circle-check text-lg"></i>
+        <span x-text="toast.message"></span>
+    </div>
+
+    <!-- MAIN ALPINE APP LOGIC & BACKEND PERSISTENCE LAYER -->
+    <script>
+        function yhRestaurantApp() {
+            return {
+                lang: 'ar',
+                currentTab: 'home',
+                adminSubTab: 'orders',
+                mobileMenuOpen: false,
+                cartOpen: false,
+                showCheckoutModal: false,
+                showAdminAuthModal: false,
+                showProductModal: false,
+                lightboxOpen: false,
+                lightboxSrc: '',
+                isAdmin: false,
+                adminPinInput: '',
+                
+                selectedCategory: 'all',
+                activeGalleryCat: 'pasta',
+                currentSlideIndex: 0,
+                
+                couponCodeInput: '',
+                appliedDiscount: 0,
+
+                toast: { show: false, message: '' },
+
+                checkoutForm: { name: '', phone: '', address: '', notes: '' },
+                editingProd: {},
+
+                settings: {
+                    name: 'YH RESTAURANT',
+                    deliveryFee: 30,
+                },
+
+                // INITIAL RICH DATA SET (ALL 12 CATEGORIES & HIGH-QUALITY FOOD IMAGES)
+                categories: [
+                    { id: 'pasta', nameAr: 'المكرونات', nameEn: 'Pasta', icon: 'fa-solid fa-[#D4AF37] fa-bowl-food', gallery: [
+                        'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1621996346565-e3d5d6281288?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1608897013039-887f21d8c804?auto=format&fit=crop&w=800&q=80'
+                    ]},
+                    { id: 'crepes', nameAr: 'الكريب', nameEn: 'Crepes', icon: 'fa-solid fa-stroopwafel', gallery: [
+                        'https://images.unsplash.com/photo-1519676867240-f03562e64548?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1506084868230-bb9d95c24759?auto=format&fit=crop&w=800&q=80'
+                    ]},
+                    { id: 'pizza', nameAr: 'البيتزا', nameEn: 'Pizza', icon: 'fa-solid fa-pizza-slice', gallery: [
+                        'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?auto=format&fit=crop&w=800&q=80'
+                    ]},
+                    { id: 'burger', nameAr: 'البرجر', nameEn: 'Burger', icon: 'fa-solid fa-burger', gallery: [
+                        'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?auto=format&fit=crop&w=800&q=80'
+                    ]},
+                    { id: 'sandwiches', nameAr: 'الساندوتشات', nameEn: 'Sandwiches', icon: 'fa-solid fa-bread-slice', gallery: [
+                        'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1553909489-cd47e0907980?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1619860860774-1e2e17343432?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1509722747041-616f39b57569?auto=format&fit=crop&w=800&q=80'
+                    ]},
+                    { id: 'main_meals', nameAr: 'الوجبات الرئيسية', nameEn: 'Main Meals', icon: 'fa-solid fa-utensils', gallery: [
+                        'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80'
+                    ]},
+                    { id: 'chicken', nameAr: 'الفراخ', nameEn: 'Chicken', icon: 'fa-solid fa-drumstick-bite', gallery: [
+                        'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=800&q=80'
+                    ]},
+                    { id: 'appetizers', nameAr: 'المقبلات', nameEn: 'Appetizers', icon: 'fa-solid fa-cookie-bite', gallery: [
+                        'https://images.unsplash.com/photo-1541529086526-db283c563270?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1577906096429-f73c2c312435?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1607013251379-e6eecfffe234?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1530595467537-0b5996c41f2d?auto=format&fit=crop&w=800&q=80'
+                    ]},
+                    { id: 'salads', nameAr: 'السلطات', nameEn: 'Salads', icon: 'fa-solid fa-leaf', gallery: [
+                        'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1505253716362-afaea1d3d1af?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1529059997568-3d847b1154f0?auto=format&fit=crop&w=800&q=80'
+                    ]},
+                    { id: 'desserts', nameAr: 'الحلويات', nameEn: 'Desserts', icon: 'fa-solid fa-ice-cream', gallery: [
+                        'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=800&q=80'
+                    ]},
+                    { id: 'drinks', nameAr: 'المشروبات', nameEn: 'Drinks', icon: 'fa-solid fa-glass-water', gallery: [
+                        'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1499638673689-79a0b5115d87?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=800&q=80'
+                    ]},
+                    { id: 'offers', nameAr: 'العروض', nameEn: 'Special Offers', icon: 'fa-solid fa-percent', gallery: [
+                        'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80'
+                    ]}
+                ],
+
+                products: [
+                    { id: 1, categoryId: 'pasta', nameAr: 'باستا ألفريدو بالدجاج', nameEn: 'Chicken Alfredo Pasta', price: 185, available: true, image: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=800&q=80', descAr: 'مكرونة فيتوشيني مع صوص الكريمة الغني وقطع الدجاج المشوي والمشروم الطازج', descEn: 'Fettuccine pasta with rich cream sauce, grilled chicken & fresh mushrooms' },
+                    { id: 2, categoryId: 'pasta', nameAr: 'باستا سي فود بلاك', nameEn: 'Seafood Black Pasta', price: 260, available: true, image: 'https://images.unsplash.com/photo-1621996346565-e3d5d6281288?auto=format&fit=crop&w=800&q=80', descAr: 'مكرونة بالحبر الأسود مع الجمبري والكالماري وصوص الريد كاري الفاخر', descEn: 'Squid ink pasta with prawns, calamari & luxury red curry sauce' },
+                    { id: 3, categoryId: 'pizza', nameAr: 'بيتزا مارجريتا ملكية', nameEn: 'Royal Margherita Pizza', price: 160, available: true, image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80', descAr: 'جبنة موزاريلا إيطالية طازجة مع صوص الطماطم الإيطالي والريحان الطازج', descEn: 'Fresh Mozzarella cheese with authentic Italian tomato sauce & fresh basil' },
+                    { id: 4, categoryId: 'pizza', nameAr: 'بيتزا ترافل بلاك', nameEn: 'Black Truffle Pizza', price: 290, available: true, image: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80', descAr: 'بيتزا فاخرة مع زيت الترافل الأسود والمشروم البري وجبن البارميزان', descEn: 'Luxury pizza topped with black truffle oil, wild mushrooms & parmesan' },
+                    { id: 5, categoryId: 'burger', nameAr: 'برجر YH الملكي', nameEn: 'YH Royal Burger', price: 210, available: true, image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80', descAr: 'قطعة لحم أنجوس فاخرة 200 جرام مع جبن الشيدر المعتق والمشروم المكرمل', descEn: '200g Angus beef patty with aged cheddar cheese & caramelized mushrooms' },
+                    { id: 6, categoryId: 'burger', nameAr: 'سماش برجر كلاسيك', nameEn: 'Classic Smash Burger', price: 175, available: true, image: 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=800&q=80', descAr: 'مزدوج سماش بيف مع صوص YH الخاص والخيارات المخللة', descEn: 'Double smashed beef patties with special YH sauce & pickles' },
+                    { id: 7, categoryId: 'crepes', nameAr: 'كريب نوتيلا بالموز والربيان', nameEn: 'Nutella Banana Crepe', price: 120, available: true, image: 'https://images.unsplash.com/photo-1519676867240-f03562e64548?auto=format&fit=crop&w=800&q=80', descAr: 'كريب فرنسي طازج محشو بشوكولاتة نوتيلا الغنية مع شرائح الموز والمكسرات', descEn: 'Fresh French crepe filled with Nutella chocolate, banana & toasted nuts' },
+                    { id: 8, categoryId: 'main_meals', nameAr: 'ستيك ريب آي فاخر', nameEn: 'Prime Ribeye Steak', price: 420, available: true, image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80', descAr: 'قطعة ستيك ريب آي مع صوص البوتيتو والشيدر والخضار السوتيه', descEn: 'Prime Ribeye Steak served with mashed potatoes & sautéed vegetables' },
+                    { id: 9, categoryId: 'chicken', nameAr: 'دجاج جريب بيستو', nameEn: 'Pesto Grilled Chicken', price: 230, available: true, image: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=800&q=80', descAr: 'صدور دجاج مشوية بصوص البيستو والأرز الأبيض المعطر', descEn: 'Grilled chicken breast with pesto sauce served with fragrant white rice' },
+                    { id: 10, categoryId: 'desserts', nameAr: 'مولتن كيك الذهبي', nameEn: 'Golden Molten Cake', price: 140, available: true, image: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=800&q=80', descAr: 'كيك الشوكولاتة الساخن مع آيس كريم الفانيليا ورشة من برادة الذهب', descEn: 'Hot chocolate lava cake served with vanilla ice cream & gold dust' }
+                ],
+
+                cart: [],
+                orders: [],
+
+                // TRANSLATION DICTIONARY
+                i18n: {
+                    ar: {
+                        topBarOffer: 'عرض خاص: خصم 10% عند استخدام الكود YH10',
+                        tagline: 'تجربة الطهي الفاخرة',
+                        home: 'الرئيسية',
+                        menu: 'المنيو',
+                        gallery: 'المعرض',
+                        aboutUs: 'من نحن',
+                        contactUs: 'اتصل بنا',
+                        adminPanel: 'لوحة التحكم',
+                        adminLogin: 'دخول الإدارة',
+                        heroSubtitle: 'أرقى مطاعم القاهرة والشرق الأوسط',
+                        heroTitleLine1: 'استمتع بأفخم النكهات',
+                        heroTitleLine2: 'والأطباق العالمية الفاخرة',
+                        heroDesc: 'نقدم لك تجربة طعام استثنائية تحاكي أرقى المطاعم العالمية، باستخدام أجود المكونات الطازجة وطهاة عالميين.',
+                        orderNow: 'اطلب منيو الآن',
+                        exploreGallery: 'استكشف المعرض',
+                        statCategories: 'قسم طعام',
+                        statDishes: 'طبق فاخر',
+                        statFresh: 'طازج يومياً',
+                        statRating: 'تقييم العملاء',
+                        specialOfferTag: 'عرض لفترة محدودة',
+                        specialOfferTitle: 'احصل على توصيل مجاني وخصم 10%',
+                        specialOfferDesc: 'عند أداء طلبك الأول بقيمة تتجاوز 300 جنيه عبر الموقع الإكتروني.',
+                        useCoupon: 'استخدم الكوبون',
+                        claimOffer: 'استفد بالعرض',
+                        gallerySubtitle: 'معرض الصور الحقيقي',
+                        galleryTitle: 'استمتع بمشاهدة أطباقنا',
+                        galleryDesc: 'معرض صور مستقل وعالي الجودة لكل قسم من أقسام المنيو الخاصة بنا.',
+                        clickToEnlarge: 'اضغط للتكبير',
+                        menuSubtitle: 'قائمة الأطعمة الفاخرة',
+                        menuTitle: 'اختر طبقك المفضل',
+                        menuDesc: 'تصفح قائمتنا الغنية بمختلف أنواع الأطعمة العالمية والمحلية المحضرة بكل عناية.',
+                        allCategories: 'الكل',
+                        available: 'متاح',
+                        outOfStock: 'غير متاح',
+                        currency: 'ج.م',
+                        chooseSize: 'الحجم:',
+                        small: 'صغير',
+                        medium: 'وسط',
+                        large: 'كبير',
+                        addToCart: 'إضافة للسلة',
+                        reviewsSubtitle: 'آراء زوارنا',
+                        reviewsTitle: 'ماذا يقول عملاؤنا الفاخرون',
+                        verifiedCustomer: 'عميل موثوق',
+                        visitUs: 'تفضل بزيارتنا',
+                        locationTitle: 'الموقع وساعات العمل',
+                        locationDesc: 'نستقبلكم في فرعنا الرئيسي الفاخر مع توفير أرقى جلسات واستقبال ملكي.',
+                        address: 'العنوان الفاخر',
+                        fullAddress: 'شارع التحرير، وسط البلد، القاهرة، مصر',
+                        workingHours: 'ساعات العمل',
+                        hoursDetail: 'يومياً من الساعة 12:00 ظهراً حتى 02:00 صباحاً',
+                        hotline: 'الخط الساخن',
+                        footerDesc: 'مطعم YH يجمع بين أصالة المذاق وفخامة التقديم ليقدم لكم أفضل أطباق العالم.',
+                        quickLinks: 'روابط سريعة',
+                        newsletterTitle: 'النشرة البريدية',
+                        newsletterDesc: 'اشترك للحصول على أحدث العروض والخصومات الحصرية.',
+                        emailPlaceholder: 'بريدك الإلكتروني...',
+                        subscribe: 'اشتراك',
+                        subscribedMsg: 'تم الاشتراك بنجاح في النشرة!',
+                        designedWith: 'صُمم لأعلى مستويات الفخامة التجريبية',
+                        shoppingCart: 'سلة المشتريات',
+                        emptyCart: 'السلة فارغة حالياً',
+                        emptyCartDesc: 'يبدو أنك لم تضف أي أطباق فاخرة إلى سلتك بعد.',
+                        browseMenu: 'تصفح المنيو الآن',
+                        couponPlaceholder: 'كود الخصم (مثال: YH10)',
+                        apply: 'تطبيق',
+                        subtotal: 'المجموع الفرعي',
+                        deliveryFee: 'رسوم التوصيل',
+                        discount: 'الخصم',
+                        total: 'الإجمالي النهائي',
+                        checkout: 'تأكيد وإتمام الطلب',
+                        completeOrder: 'إتمام الطلب',
+                        checkoutSubtitle: 'يرجى إدخال بيانات التوصيل لإكمال طلبك',
+                        fullName: 'الاسم الكامل',
+                        phone: 'رقم الهاتف',
+                        notes: 'ملاحظات إضافية على الطلب',
+                        totalItems: 'عدد العناصر',
+                        amountPayable: 'المبلغ المطلوب سداده',
+                        confirmOrderBtn: 'إرسال الطلب الآن',
+                        adminAccess: 'لوحة التحكم بالإدارة',
+                        enterPasskey: 'أدخل رمز المرور السري للدخول',
+                        login: 'تسجيل الدخول',
+                        adminDashboardTitle: 'لوحة تحكم YH RESTAURANT',
+                        adminDashboardDesc: 'إدارة الطلبات، المنيو، الأقسام والإعدادات الكاملة للمطعم',
+                        viewStore: 'العودة للمتجر',
+                        logout: 'تسجيل خروج',
+                        orders: 'الطلبات الحالية',
+                        products: 'المنتجات والمنيو',
+                        categories: 'الأقسام والمعرض',
+                        settings: 'الإعدادات العامة',
+                        liveOrders: 'قائمة الطلبات الواردة',
+                        ordersTotal: 'طلبات إجمالية',
+                        noOrders: 'لا توجد طلبات مسجلة حالياً.',
+                        statusNew: 'جديد',
+                        statusPreparing: 'قيد التجهيز',
+                        statusReady: 'جاهز',
+                        statusDelivery: 'خرج للتوصيل',
+                        statusDelivered: 'تم التسليم',
+                        statusCancelled: 'ملغي',
+                        productCatalog: 'كتالوج المنتجات',
+                        addNewProduct: 'إضافة منتج جديد',
+                        categoriesAndGallery: 'إدارة الأقسام ومعارض الصور',
+                        galleryImagesCount: 'عدد الصور في المعرض',
+                        systemSettings: 'إعدادات النظام والمطعم',
+                        restaurantName: 'اسم المطعم الرئيسي',
+                        saveChanges: 'حفظ التغييرات',
+                        editProduct: 'تعديل بيانات المنتج',
+                        saveProduct: 'حفظ المنتج',
+                        size: 'الحجم'
+                    },
+                    en: {
+                        topBarOffer: 'SPECIAL OFFER: Get 10% OFF with code YH10',
+                        tagline: 'THE FINE DINING EXPERIENCE',
+                        home: 'Home',
+                        menu: 'Menu',
+                        gallery: 'Gallery',
+                        aboutUs: 'About Us',
+                        contactUs: 'Contact',
+                        adminPanel: 'Admin Panel',
+                        adminLogin: 'Admin Access',
+                        heroSubtitle: 'Premier Luxury Dining in Cairo',
+                        heroTitleLine1: 'Indulge in Exquisite Flavors',
+                        heroTitleLine2: '& World-Class Gastronomy',
+                        heroDesc: 'Experience exceptional culinary artistry prepared with premium fresh ingredients and master international chefs.',
+                        orderNow: 'Order Menu Now',
+                        exploreGallery: 'Explore Gallery',
+                        statCategories: 'Categories',
+                        statDishes: 'Luxury Dishes',
+                        statFresh: '100% Fresh',
+                        statRating: 'Customer Rating',
+                        specialOfferTag: 'Limited Time Offer',
+                        specialOfferTitle: 'Get Free Delivery & 10% Off',
+                        specialOfferDesc: 'On your first order over 300 EGP placed through our web app.',
+                        useCoupon: 'Use Coupon',
+                        claimOffer: 'Claim Offer',
+                        gallerySubtitle: 'REAL FOOD GALLERY',
+                        galleryTitle: 'Visual Feast of Our Dishes',
+                        galleryDesc: 'Dedicated high-definition gallery carousels for each of our 12 signature categories.',
+                        clickToEnlarge: 'Click to Enlarge',
+                        menuSubtitle: 'LUXURY MENU SELECTION',
+                        menuTitle: 'Select Your Favorite Dish',
+                        menuDesc: 'Explore our rich menu featuring crafted international and oriental specialties.',
+                        allCategories: 'All',
+                        available: 'In Stock',
+                        outOfStock: 'Out of Stock',
+                        currency: 'EGP',
+                        chooseSize: 'Size:',
+                        small: 'Small',
+                        medium: 'Medium',
+                        large: 'Large',
+                        addToCart: 'Add to Cart',
+                        reviewsSubtitle: 'GUEST REVIEWS',
+                        reviewsTitle: 'What Our Esteemed Guests Say',
+                        verifiedCustomer: 'Verified Guest',
+                        visitUs: 'VISIT US',
+                        locationTitle: 'Location & Hours',
+                        locationDesc: 'Join us at our luxury flagship location for an unforgettable dining ambiance.',
+                        address: 'Prime Address',
+                        fullAddress: 'Tahrir Street, Downtown, Cairo, Egypt',
+                        workingHours: 'Opening Hours',
+                        hoursDetail: 'Daily from 12:00 PM to 02:00 AM',
+                        hotline: 'Hotline',
+                        footerDesc: 'YH Restaurant blends authentic tastes with grand presentation to offer world-class culinary experiences.',
+                        quickLinks: 'Quick Links',
+                        newsletterTitle: 'Newsletter',
+                        newsletterDesc: 'Subscribe to receive exclusive offers & VIP invitations.',
+                        emailPlaceholder: 'Your email address...',
+                        subscribe: 'Subscribe',
+                        subscribedMsg: 'Subscribed successfully!',
+                        designedWith: 'Engineered for Luxury Commercial Standards',
+                        shoppingCart: 'Shopping Cart',
+                        emptyCart: 'Your Cart is Currently Empty',
+                        emptyCartDesc: 'You haven\'t added any luxury dishes to your order yet.',
+                        browseMenu: 'Browse Menu Now',
+                        couponPlaceholder: 'Discount code (e.g. YH10)',
+                        apply: 'Apply',
+                        subtotal: 'Subtotal',
+                        deliveryFee: 'Delivery Fee',
+                        discount: 'Discount',
+                        total: 'Final Total',
+                        checkout: 'Proceed to Checkout',
+                        completeOrder: 'Complete Your Order',
+                        checkoutSubtitle: 'Please enter delivery details to place your order',
+                        fullName: 'Full Name',
+                        phone: 'Phone Number',
+                        notes: 'Order Notes / Instructions',
+                        totalItems: 'Total Items',
+                        amountPayable: 'Amount Payable',
+                        confirmOrderBtn: 'Place Order Now',
+                        adminAccess: 'Admin Authorization',
+                        enterPasskey: 'Enter security passkey to proceed',
+                        login: 'Login',
+                        adminDashboardTitle: 'YH RESTAURANT Control Panel',
+                        adminDashboardDesc: 'Manage orders, menu catalog, categories and app configuration.',
+                        viewStore: 'View Front Store',
+                        logout: 'Logout',
+                        orders: 'Live Orders',
+                        products: 'Products Menu',
+                        categories: 'Categories & Gallery',
+                        settings: 'Global Settings',
+                        liveOrders: 'Incoming Orders Queue',
+                        ordersTotal: 'total orders',
+                        noOrders: 'No orders logged in the database yet.',
+                        statusNew: 'New',
+                        statusPreparing: 'Preparing',
+                        statusReady: 'Ready',
+                        statusDelivery: 'Out for Delivery',
+                        statusDelivered: 'Delivered',
+                        statusCancelled: 'Cancelled',
+                        productCatalog: 'Product Catalog Management',
+                        addNewProduct: 'Add New Product',
+                        categoriesAndGallery: 'Categories & Image Gallery',
+                        galleryImagesCount: 'Gallery Images',
+                        systemSettings: 'System Settings',
+                        restaurantName: 'Restaurant Main Name',
+                        saveChanges: 'Save Changes',
+                        editProduct: 'Edit Product Details',
+                        saveProduct: 'Save Product',
+                        size: 'Size'
+                    }
+                },
+
+                t(key) {
+                    return this.i18n[this.lang][key] || key;
+                },
+
+                toggleLang() {
+                    this.lang = this.lang === 'ar' ? 'en' : 'ar';
+                    document.documentElement.lang = this.lang;
+                    document.documentElement.dir = this.lang === 'ar' ? 'rtl' : 'ltr';
+                },
+
+                // APP INITIALIZATION & LOCALSTORAGE DATABASE SYNC
+                initApp() {
+                    // Sync Database from LocalStorage if available
+                    const savedProducts = localStorage.getItem('yh_products');
+                    if (savedProducts) {
+                        this.products = JSON.parse(savedProducts);
+                    } else {
+                        this.saveProductsState();
+                    }
+
+                    const savedCategories = localStorage.getItem('yh_categories');
+                    if (savedCategories) {
+                        this.categories = JSON.parse(savedCategories);
+                    } else {
+                        this.saveCategoriesState();
+                    }
+
+                    const savedOrders = localStorage.getItem('yh_orders');
+                    if (savedOrders) {
+                        this.orders = JSON.parse(savedOrders);
+                    } else {
+                        // Initial sample order
+                        this.orders = [
+                            {
+                                id: '#YH-10024',
+                                customerName: 'أحمد محمود',
+                                phone: '01012345678',
+                                address: 'شارع النيل، المعادي، القاهرة',
+                                status: 'new',
+                                total: 375.00,
+                                date: new Date().toLocaleString(),
+                                items: [
+                                    { nameAr: 'باستا ألفريدو بالدجاج', nameEn: 'Chicken Alfredo Pasta', price: 185, qty: 1 },
+                                    { nameAr: 'برجر YH الملكي', nameEn: 'YH Royal Burger', price: 210, qty: 1 }
+                                ]
+                            }
+                        ];
+                        this.saveOrdersState();
+                    }
+
+                    const savedSettings = localStorage.getItem('yh_settings');
+                    if (savedSettings) {
+                        this.settings = JSON.parse(savedSettings);
+                    }
+                },
+
+                // DATABASE SAVE HELPERS
+                saveProductsState() {
+                    localStorage.setItem('yh_products', JSON.stringify(this.products));
+                },
+                saveCategoriesState() {
+                    localStorage.setItem('yh_categories', JSON.stringify(this.categories));
+                },
+                saveOrdersState() {
+                    localStorage.setItem('yh_orders', JSON.stringify(this.orders));
+                },
+                saveSettingsState() {
+                    localStorage.setItem('yh_settings', JSON.stringify(this.settings));
+                    this.showToast(this.t('saveChanges'));
+                },
+
+                // FILTERED PRODUCTS FOR MENU
+                get filteredProducts() {
+                    if (this.selectedCategory === 'all') {
+                        return this.products;
+                    }
+                    return this.products.filter(p => p.categoryId === this.selectedCategory);
+                },
+
+                // CART CALCULATIONS & ACTIONS
+                addToCart(product) {
+                    const existingIndex = this.cart.findIndex(i => i.id === product.id && i.selectedSize === (product.selectedSize || 'medium'));
+                    const quantityToAdd = product.qty || 1;
+
+                    if (existingIndex > -1) {
+                        this.cart[existingIndex].qty += quantityToAdd;
+                    } else {
+                        this.cart.push({
+                            ...product,
+                            selectedSize: product.selectedSize || 'medium',
+                            qty: quantityToAdd
+                        });
+                    }
+
+                    product.qty = 1; // Reset picker
+                    this.showToast(this.lang === 'ar' ? 'تمت الإضافة إلى السلة' : 'Added to cart!');
+                    this.cartOpen = true;
+                },
+
+                updateCartQty(index, delta) {
+                    this.cart[index].qty += delta;
+                    if (this.cart[index].qty <= 0) {
+                        this.cart.splice(index, 1);
+                    }
+                },
+
+                removeFromCart(index) {
+                    this.cart.splice(index, 1);
+                },
+
+                get cartItemsCount() {
+                    return this.cart.reduce((acc, item) => acc + item.qty, 0);
+                },
+
+                get cartSubtotal() {
+                    return this.cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+                },
+
+                get cartTotal() {
+                    const total = this.cartSubtotal + this.settings.deliveryFee - this.appliedDiscount;
+                    return Math.max(0, total);
+                },
+
+                applyCoupon() {
+                    if (this.couponCodeInput.toUpperCase() === 'YH10' || this.couponCodeInput.toUpperCase() === 'GOLD20') {
+                        this.appliedDiscount = this.cartSubtotal * 0.10;
+                        this.showToast(this.lang === 'ar' ? 'تم تطبيق كود الخصم 10%' : '10% Discount applied!');
+                    } else {
+                        this.showToast(this.lang === 'ar' ? 'كود خصم غير صحيح' : 'Invalid coupon code');
+                    }
+                },
+
+                // ORDER SUBMISSION
+                submitOrder() {
+                    if (this.cart.length === 0) return;
+
+                    const newOrder = {
+                        id: '#YH-' + Math.floor(10000 + Math.random() * 90000),
+                        customerName: this.checkoutForm.name,
+                        phone: this.checkoutForm.phone,
+                        address: this.checkoutForm.address,
+                        notes: this.checkoutForm.notes,
+                        status: 'new',
+                        total: this.cartTotal,
+                        date: new Date().toLocaleString(),
+                        items: JSON.parse(JSON.stringify(this.cart))
+                    };
+
+                    this.orders.unshift(newOrder);
+                    this.saveOrdersState();
+
+                    // Reset Cart & Form
+                    this.cart = [];
+                    this.appliedDiscount = 0;
+                    this.couponCodeInput = '';
+                    this.checkoutForm = { name: '', phone: '', address: '', notes: '' };
+                    this.showCheckoutModal = false;
+
+                    this.showToast(this.lang === 'ar' ? 'تم إرسال طلبك بنجاح! رقم الطلب: ' + newOrder.id : 'Order placed successfully! ID: ' + newOrder.id);
+                },
+
+                // LIGHTBOX
+                openLightbox(imgUrl) {
+                    this.lightboxSrc = imgUrl;
+                    this.lightboxOpen = true;
+                },
+
+                // ADMIN FUNCTIONALITIES
+                loginAdmin() {
+                    if (this.adminPinInput === 'admin123' || this.adminPinInput === '1234') {
+                        this.isAdmin = true;
+                        this.showAdminAuthModal = false;
+                        this.currentTab = 'admin';
+                        this.adminPinInput = '';
+                        this.showToast(this.lang === 'ar' ? 'مرحباً بك في لوحة الإدارة' : 'Welcome to Admin Panel');
+                    } else {
+                        this.showToast(this.lang === 'ar' ? 'رمز المرور خاطئ' : 'Incorrect passkey');
+                    }
+                },
+
+                deleteOrder(id) {
+                    this.orders = this.orders.filter(o => o.id !== id);
+                    this.saveOrdersState();
+                    this.showToast(this.lang === 'ar' ? 'تم حذف الطلب' : 'Order deleted');
+                },
+
+                openProductModal() {
+                    this.editingProd = { id: null, nameAr: '', nameEn: '', price: 100, categoryId: 'pasta', image: '', descAr: '', descEn: '', available: true };
+                    this.showProductModal = true;
+                },
+
+                editProduct(prod) {
+                    this.editingProd = JSON.parse(JSON.stringify(prod));
+                    this.showProductModal = true;
+                },
+
+                saveProductForm() {
+                    if (this.editingProd.id) {
+                        const idx = this.products.findIndex(p => p.id === this.editingProd.id);
+                        if (idx > -1) this.products[idx] = this.editingProd;
+                    } else {
+                        this.editingProd.id = Date.now();
+                        this.products.unshift(this.editingProd);
+                    }
+                    this.saveProductsState();
+                    this.showProductModal = false;
+                    this.showToast(this.lang === 'ar' ? 'تم حفظ المنتج بنجاح' : 'Product saved successfully');
+                },
+
+                deleteProduct(id) {
+                    this.products = this.products.filter(p => p.id !== id);
+                    this.saveProductsState();
+                    this.showToast(this.lang === 'ar' ? 'تم حذف المنتج' : 'Product deleted');
+                },
+
+                // UI UTILITIES
+                showToast(msg) {
+                    this.toast.message = msg;
+                    this.toast.show = true;
+                    setTimeout(() => { this.toast.show = false; }, 3500);
+                },
+
+                scrollToSection(id) {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.scrollIntoView({ behavior: 'smooth' });
+                    }
+                },
+
+                scrollToTop() {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+        }
+    </script>
+</body>
+</html>
